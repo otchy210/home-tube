@@ -34,6 +34,8 @@ $ home-tube
 
 ## Development
 
+Use fictional paths, folder names and file names in examples, tests and snapshots. Before pushing to this public repository, check every outgoing commit for local data, including usernames, machine names and private network addresses. Keep local configuration, logs and credentials out of Git. See [the sample folder tree](sample-tree-data.json) for an example.
+
 ### Initial setup
 
 Development uses Node.js 26.15.1, npm 12.2.3 and TypeScript 6.0.3. Run these commands from the repository root. `nvm install` reads `.nvmrc`. During `npm ci`, npm installs TypeScript from the lockfile and runs `prepare` to build the web app and server.
