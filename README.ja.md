@@ -13,9 +13,8 @@ HomeTube はローカルストレージやローカルネットワーク上に�
 ### 要件
 
 -   `ffmpeg` v4 以降
-    -   HomeTube は動画を扱うために `ffmpeg` コマンドを使用します。HomeTube を走らせるサーバ上にこれをインストールしておく必要があります。
--   Node.js v12 以降 (v14 が推奨)
-    -   HomeTube は `node` コマンドを使用してサーバを走らせます。
+    -   MP4 変換に使う `libx264` 対応の FFmpeg をサーバにインストールしてください。FFmpeg 9.1 で動作を確認しています。
+-   Node.js 26 以降。26 系 LTS を推奨します。
 
 ### Mac 上で走らせるとよいかも知れないコマンドのリスト
 
@@ -25,8 +24,8 @@ HomeTube はローカルストレージやローカルネットワーク上に�
 ```
 $ brew install ffmpeg
 $ brew install nvm
-$ nvm install v14
-$ nvm alias default 14
+$ nvm install 26
+$ nvm use 26
 $ npm -g install @otchy/home-tube
 $ home-tube
 ```
@@ -37,6 +36,24 @@ $ home-tube
 
 ### 初期設定
 
+開発環境では Node.js 26.15.1、npm 12.2.3、TypeScript 6.0.3 を使用します。リポジトリのルートで実行すると、`nvm install` は `.nvmrc` を参照します。`npm ci` はロックファイルに従って TypeScript を導入し、`prepare` スクリプトで Web アプリとサーバをビルドします。
+
 ```
+$ nvm install
+$ npm install --global npm@12.2.3
+$ npm ci
 $ git config --local core.hooksPath .githooks
 ```
+
+### 検証とローカル開発
+
+```
+$ npm run lint
+$ npm run typecheck
+$ npm test -- --runInBand
+$ npm run build
+```
+
+ビルド後に `npm start` を実行すると、Web サーバがポート 8080 で、依存パッケージの HomeTube API がポート 8210 で起動します。フロントエンドの開発時は HomeTube API をポート 8210 で別途起動し、`npm run dev` でポート 8080 の開発サーバを起動します。`npm start` に戻す前に再度ビルドしてください。
+
+翻訳キーを変更した後は `npm run i18next` を実行し、`src/locales` の英語・日本語ファイルを確認してください。

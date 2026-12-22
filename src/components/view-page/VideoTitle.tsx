@@ -40,8 +40,7 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
         setErrors([error]);
     };
     const [newKey, setNewKey] = useState<string>('');
-    const nameInputRef = useRef<HTMLInputElement>(null!);
-    const openNewRef = useRef<HTMLButtonElement>(null!);
+    const nameInputRef = useRef<HTMLInputElement>(null);
     const api = useApi();
     const { t } = useI18n();
     const navigate = useNavigate();
@@ -83,7 +82,6 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
             .then((values) => {
                 setNewKey(values.key);
                 setSubmissionState('saved');
-                openNewRef.current.focus();
             })
             .catch(() => {
                 setError(t('Failed to update.'));
@@ -98,7 +96,7 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
                 onHide={onHide}
                 size="lg"
                 onShow={() => {
-                    nameInputRef.current.select();
+                    nameInputRef.current?.select();
                 }}
             >
                 <ModalHeader closeButton={closable}>{t('Edit file name')}</ModalHeader>
@@ -134,7 +132,7 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
                                 onClick={() => {
                                     location.replace(`/view?key=${newKey}`);
                                 }}
-                                ref={openNewRef}
+                                autoFocus
                             >
                                 {t('Open new URL')}
                             </PrimaryButton>

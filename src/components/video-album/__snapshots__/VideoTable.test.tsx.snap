@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`VideoTable renders properly 1`] = `
 <div>
@@ -12,22 +12,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-1"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-1"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -35,12 +36,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-1"
           >
             <a
+              data-discover="true"
               href="/view?key=key-1"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-1
             </a>
@@ -49,19 +51,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>
@@ -74,22 +76,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-2"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-2"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -97,12 +100,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-2"
           >
             <a
+              data-discover="true"
               href="/view?key=key-2"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-2
             </a>
@@ -111,19 +115,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>
@@ -136,22 +140,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-3"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-3"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -159,12 +164,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-3"
           >
             <a
+              data-discover="true"
               href="/view?key=key-3"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-3
             </a>
@@ -173,19 +179,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>
@@ -198,22 +204,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-4"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-4"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -221,12 +228,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-4"
           >
             <a
+              data-discover="true"
               href="/view?key=key-4"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-4
             </a>
@@ -235,19 +243,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>
@@ -260,22 +268,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-5"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-5"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -283,12 +292,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-5"
           >
             <a
+              data-discover="true"
               href="/view?key=key-5"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-5
             </a>
@@ -297,19 +307,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>
@@ -322,22 +332,23 @@ exports[`VideoTable renders properly 1`] = `
         class="card mt-4"
       >
         <a
+          data-discover="true"
           href="/view?key=key-6"
-          style="text-decoration: none;"
+          style="text-decoration: none; color: inherit;"
         >
           <div
-            class="sc-hBUSln jsXrrk card-img-top"
+            class="sc-hBMWkf gKjGaj card-img-top"
           >
             <div
-              class="sc-fotOHu jdoQwz"
+              class="sc-fnWa-DO eLcPpw"
             />
             <img
-              class="sc-fFeiMQ jOQzrR"
+              class="sc-fFSRuM cUtoxg"
               src="http://dummy-api-host/snapshot?key=key-6"
               style="opacity: 1;"
             />
             <div
-              class="sc-bkkeKt dcZZPv hstack m-1"
+              class="sc-bkbmkF cQngMM hstack m-1"
             />
           </div>
         </a>
@@ -345,12 +356,13 @@ exports[`VideoTable renders properly 1`] = `
           class="card-body"
         >
           <div
-            class="card-title fs-6 jqwobR sc-hGPBjI"
+            class="card-title fs-6 gDmOIk sc-hHEgPU"
             title="Video-6"
           >
             <a
+              data-discover="true"
               href="/view?key=key-6"
-              style="text-decoration: none;"
+              style="text-decoration: none; color: inherit;"
             >
               Video-6
             </a>
@@ -359,19 +371,19 @@ exports[`VideoTable renders properly 1`] = `
             class="card-subtitle text-muted"
           >
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
             <mocked-star-void-svg
-              classname="sc-kDTinF egCxPi"
+              class="sc-kEqZsV euxpOX"
             />
           </div>
         </div>

@@ -44,7 +44,7 @@ const IconLabel = styled.span.attrs({ className: 'd-inline d-sm-none d-lg-inline
     color: rgba(0, 0, 0, 0.55);
 `;
 
-const setIfExist = (name: string, refs: { [name: string]: React.RefObject<HTMLInputElement> }, setter: (value: string) => void) => {
+const setIfExist = (name: string, refs: { [name: string]: React.RefObject<HTMLInputElement | null> }, setter: (value: string) => void) => {
     const ref = refs[name];
     if (!ref || !ref.current?.value) {
         return;
@@ -52,7 +52,7 @@ const setIfExist = (name: string, refs: { [name: string]: React.RefObject<HTMLIn
     setter(ref.current.value);
 };
 
-const getSearchQueryFromRefs = (refs: { [name: string]: React.RefObject<HTMLInputElement> }): SearchQuery => {
+const getSearchQueryFromRefs = (refs: { [name: string]: React.RefObject<HTMLInputElement | null> }): SearchQuery => {
     const searchQuery = {} as SearchQuery;
     setIfExist('names', refs, (value) => (searchQuery.names = value.split(/\s/)));
     return searchQuery;

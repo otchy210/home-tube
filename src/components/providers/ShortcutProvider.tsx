@@ -31,7 +31,7 @@ export const useShortcut = (): ShortcutContextValue => {
     return useContext(ShortcutContext);
 };
 
-export const ShortcutProvider: React.FC = ({ children }) => {
+export const ShortcutProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
     const keyMap = useMemo(() => {
         return new Map<string, Shortcut>();
     }, []);

@@ -1,6 +1,6 @@
 import { VideoConverterStatus, VideoDetails, VideoValues } from '@otchy/home-tube-api/dist/types';
 import Tree from 'rc-tree';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import 'rc-tree/assets/index.css';
 import { VideoViewMode, FolderData, TreeNode } from '../../types';
@@ -32,7 +32,6 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
     const [movingFile, setMovingFile] = useState<boolean>(false);
     const [moveSuccess, setMoveSuccess] = useState<boolean>(false);
     const [newKey, setNewKey] = useState<string>('');
-    const openNewRef = useRef<HTMLButtonElement>(null!);
     const api = useApi();
     const { t } = useI18n();
 
@@ -75,7 +74,6 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                 setNewKey(result.key);
                 setMoveSuccess(true);
                 setMovingFile(false);
-                openNewRef.current.focus();
             })
             .catch((error) => {
                 console.error('Failed to move file:', error);
@@ -192,10 +190,11 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                         <>
                             <LinkButton onClick={() => (window.location.href = '/')}>{t('Go to home')}</LinkButton>
                             <PrimaryButton
+                                key="open-new-url"
                                 onClick={() => {
                                     window.location.replace(`/view?key=${newKey}`);
                                 }}
-                                ref={openNewRef}
+                                autoFocus
                             >
                                 {t('Open new URL')}
                             </PrimaryButton>

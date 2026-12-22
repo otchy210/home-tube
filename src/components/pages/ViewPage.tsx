@@ -36,7 +36,7 @@ const VideoPlayerSpacer = styled.div`
 const ViewPage: React.FC = () => {
     const [mode, setMode] = useState<VideoViewMode>('normal');
     const [details, setDetails] = useState<VideoDetails>();
-    const orgStars = useRef<Stars | undefined>();
+    const orgStars = useRef<Stars>(undefined);
     const [searchParams] = useSearchParams();
     const [hasError, setHasError] = useState<boolean>(false);
     const { reload: reloadAllTags } = useAllTags();
@@ -97,7 +97,7 @@ const ViewPage: React.FC = () => {
 
     const calcVideoPlayerHeight = () => {
         const wrapper = videoPlayerWrapperRef.current;
-        const video = wrapper.querySelector('video');
+        const video = wrapper?.querySelector('video');
         if (!video) {
             return;
         }
@@ -127,7 +127,10 @@ const ViewPage: React.FC = () => {
         wrapper.style.height = theaterViewHeight;
         spacer.style.height = theaterViewHeight;
     };
-    setTimeout(calcVideoPlayerHeight, 10);
+    useEffect(() => {
+        const timer = window.setTimeout(calcVideoPlayerHeight, 10);
+        return () => window.clearTimeout(timer);
+    }, [details, mode]);
 
     useEffect(() => {
         api.getDetails(key)

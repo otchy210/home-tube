@@ -1,6 +1,7 @@
 import { VideoDetails } from '@otchy/home-tube-api/dist/types';
 import { formatTimeInSecond } from '@otchy/home-tube-api/dist/utils/TimeUtils';
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import styled, { css } from 'styled-components';
 import { VideoViewMode } from '../../types';
 import { HorizontalStack, VerticalStack } from '../common/layouts';
@@ -50,7 +51,9 @@ const VideoPlayIndicator = styled.div`
     transform: translate(-50%, -50%);
     opacity: 1;
     z-index: 1;
-    transition: opacity 0.5s, transform 0.5s;
+    transition:
+        opacity 0.5s,
+        transform 0.5s;
     &.animate {
         display: block;
         opacity: 0;
@@ -92,7 +95,9 @@ const barWrapperStyle = css`
     &.dragging .handle {
         width: 16px;
         height: 16px;
-        transition: width 0.2s, height 0.2s;
+        transition:
+            width 0.2s,
+            height 0.2s;
     }
 `;
 const SeekbarWrapper = styled.div.attrs({ className: 'px-3' })`
@@ -118,7 +123,9 @@ const BarHandle = styled.div.attrs({ className: 'rounded-circle handle' })`
     height: 4px;
     transform: translate(-50%, -50%);
     background-color: #f90;
-    transition: width 0.2s, height 0.2s;
+    transition:
+        width 0.2s,
+        height 0.2s;
     pointer-events: none;
 `;
 
@@ -212,7 +219,7 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
     const volumeOuterRef = useRef<HTMLDivElement>(null!);
     const hideControlTidRec = useRef<number>(0);
     const videoMouseMoveTidRef = useRef<number>(0);
-    const clickHandlersRef = useRef<ClickHandlers>();
+    const clickHandlersRef = useRef<ClickHandlers>(undefined);
     const { t } = useI18n();
     const api = useApi();
     const toast = useToast();
@@ -229,7 +236,7 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
         let iid: number;
         updateCurrent();
         const onPlay = () => {
-            iid = setInterval(updateCurrent, 10) as unknown as number;
+            iid = window.setInterval(updateCurrent, 10);
         };
         const onPause = () => {
             clearInterval(iid);
@@ -262,7 +269,8 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             seekbarWidth = seekbarRect.right - seekbarRect.left;
         };
         const onThumbnailStartShowing = (e: MouseEvent | Touch) => {
-            setThumbnailDisplay('block');
+            // The preview must be visible before reading its width, even with automatic batching.
+            flushSync(() => setThumbnailDisplay('block'));
             setSeekbarValues();
             const thumbnailRect = thumbnail.getBoundingClientRect();
             thumbnailWidth = thumbnailRect.right - thumbnailRect.left;
@@ -341,6 +349,7 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             onStopDragging(e);
         };
         const onStopThumbnailShowing = () => {
+            isThumbnailShowing = false;
             setThumbnailDisplay('none');
         };
         const onStopDragging = (e: MouseEvent | TouchEvent) => {
@@ -368,6 +377,8 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             video.removeEventListener('pause', onPause);
             document.removeEventListener('fullscreenchange', onFullscreenChange);
             clearInterval(iid);
+            clearTimeout(hideControlTidRec.current);
+            clearTimeout(videoMouseMoveTidRef.current);
             seekbarWrapper.removeEventListener('mouseover', onThumbnailStartShowing);
             seekbarWrapper.removeEventListener('mousedown', onSeekbarStartDragging);
             seekbarWrapper.removeEventListener('touchstart', onSeekbarStartDragging);
@@ -375,7 +386,7 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             volumeWrapper.removeEventListener('mousedown', onVolumeStartDragging);
             document.body.removeEventListener('mousemove', onPointerMove);
             document.body.removeEventListener('touchmove', onTouchMove);
-            document.body.removeEventListener('mouseout', onStopDragging);
+            document.body.removeEventListener('mouseout', onMouseOut);
             document.body.removeEventListener('mouseup', onStopDragging);
             document.body.removeEventListener('touchend', onStopDragging);
         };
@@ -384,9 +395,9 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
     const hideControl = () => {
         const playerWrapper = videoPlayerWrapperRef.current;
         playerWrapper.classList.add('hide-control');
-        hideControlTidRec.current = setTimeout(() => {
+        hideControlTidRec.current = window.setTimeout(() => {
             playerWrapper.classList.add('remove-control');
-        }, 200) as unknown as number;
+        }, 200);
     };
     const showControl = () => {
         clearTimeout(hideControlTidRec.current);
@@ -456,14 +467,14 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
     };
     const showControlTemporary = () => {
         showControl();
-        videoMouseMoveTidRef.current = setTimeout(() => {
+        videoMouseMoveTidRef.current = window.setTimeout(() => {
             if (seekbarWrapperRef.current.classList.contains('dragging') || thumbnailDisplay === 'block') {
                 // don't hide control while dragging seekbar or showing thumbnail even no pointer move
                 showControlTemporary();
                 return;
             }
             hideControl();
-        }, 1000) as unknown as number;
+        }, 1000);
     };
     const onVideoMouseMove = () => {
         if (!playing) {
@@ -551,7 +562,6 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             document.body.removeEventListener('keydown', handleShortcuts);
         };
     }, []);
-    /* eslint-disable  @typescript-eslint/no-explicit-any */
     return (
         <>
             <SnapshotPreview
@@ -561,15 +571,15 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
                 video={videoRef.current}
                 updateSnapshot={updateSnapshot}
             />
-            <VideoPlayerWrapper ref={videoPlayerWrapperRef as any} onMouseMove={onVideoMouseMove}>
-                <VideoPlayIndicator ref={videoPlayIndicatorRef as any}>{playing ? <PlayIndicatorIcon /> : <PauseIndicatorIcon />}</VideoPlayIndicator>
+            <VideoPlayerWrapper ref={videoPlayerWrapperRef} onMouseMove={onVideoMouseMove}>
+                <VideoPlayIndicator ref={videoPlayIndicatorRef}>{playing ? <PlayIndicatorIcon /> : <PauseIndicatorIcon />}</VideoPlayIndicator>
                 <VideoWrapper>
-                    <Video src={src} ref={videoRef as any} onClick={togglePlaying} />
+                    <Video src={src} ref={videoRef} onClick={togglePlaying} />
                 </VideoWrapper>
                 <VideoControl>
                     <div className="mt-auto"></div>
-                    <SeekbarWrapper ref={seekbarWrapperRef as any}>
-                        <BarOuter ref={seekbarOuterRef as any}>
+                    <SeekbarWrapper ref={seekbarWrapperRef}>
+                        <BarOuter ref={seekbarOuterRef}>
                             <VideoThumbnail
                                 details={details}
                                 currentTime={thumbnailCurrentTime}
@@ -601,12 +611,12 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
                             <IconTooltip>{t('Forward (→)')}</IconTooltip>
                             <ForwardIcon />
                         </IconWrapper>
-                        <SpeakerIconWrapper ref={speakerIcnoWrapperRef as any}>
+                        <SpeakerIconWrapper ref={speakerIcnoWrapperRef}>
                             <IconTooltip>{t('Mute (m)')}</IconTooltip>
                             <HorizontalStack>
                                 <span onClick={toggleMute}>{muted ? <MutedIcon /> : <SpeakerIcon />}</span>
-                                <VolumebarWrapper ref={volumeWrapperRef as any}>
-                                    <BarOuter ref={volumeOuterRef as any}>
+                                <VolumebarWrapper ref={volumeWrapperRef}>
+                                    <BarOuter ref={volumeOuterRef}>
                                         <BarInner style={{ width: volumePercentage }} />
                                         <BarHandle style={{ left: volumePercentage }} />
                                     </BarOuter>
@@ -645,7 +655,6 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
             </VideoPlayerWrapper>
         </>
     );
-    /* eslint-enable  @typescript-eslint/no-explicit-any */
 };
 
 export default VideoPlayer;

@@ -13,9 +13,8 @@ HomeTube is a webapp which provides YouTube-ish UI and features for your videos 
 ### Requirements
 
 -   `ffmpeg` v4 or later
-    -   HomeTube uses `ffmpeg` command to handle videos. So you need to install it on the server you want to run the HomeTube.
--   Node.js v12 or later (v14 is recommended)
-    -   HomeTube uses `node` command to run the server.
+    -   Install FFmpeg on the server with `libx264` support for MP4 conversion. We tested FFmpeg 9.1.
+-   Node.js 26 or later. Node.js 26 LTS is recommended.
 
 ### List of commands you may want to run on your Mac
 
@@ -25,8 +24,8 @@ Currently HomeTube is tested on Mac and Linux. It doesn't work on Windows certai
 ```
 $ brew install ffmpeg
 $ brew install nvm
-$ nvm install v14
-$ nvm alias default 14
+$ nvm install 26
+$ nvm use 26
 $ npm -g install @otchy/home-tube
 $ home-tube
 ```
@@ -37,6 +36,24 @@ $ home-tube
 
 ### Initial setup
 
+Development uses Node.js 26.15.1, npm 12.2.3 and TypeScript 6.0.3. Run these commands from the repository root. `nvm install` reads `.nvmrc`. During `npm ci`, npm installs TypeScript from the lockfile and runs `prepare` to build the web app and server.
+
 ```
+$ nvm install
+$ npm install --global npm@12.2.3
+$ npm ci
 $ git config --local core.hooksPath .githooks
 ```
+
+### Checks and local development
+
+```
+$ npm run lint
+$ npm run typecheck
+$ npm test -- --runInBand
+$ npm run build
+```
+
+Run `npm start` after the build to start HomeTube on port 8080 with its bundled API dependency on port 8210. For frontend development, start HomeTube API separately on port 8210 and run `npm run dev` on port 8080. Rebuild before switching back to `npm start`.
+
+After changing translation keys, run `npm run i18next` and review both catalogs in `src/locales`.

@@ -14,16 +14,16 @@ type ModalProps = HTMLDivProps & {
 
 export const Modal: React.FC<ModalProps> = ({ show, onHide, onShow, size, children, ...rest }) => {
     const modalRef = useRef<HTMLDivElement>(null);
-    const bsModalRef = useRef<bootstrap.Modal>();
+    const bsModalRef = useRef<bootstrap.Modal>(undefined);
     useEffect(() => {
         const modalEl = modalRef.current!;
         const bsModal = new bootstrap.Modal(modalEl);
         bsModalRef.current = bsModal;
         const onShowModal = () => {
-            onShow && onShow();
+            onShow?.();
         };
         const onHideModal = () => {
-            onHide && onHide();
+            onHide?.();
         };
         modalEl.addEventListener('shown.bs.modal', onShowModal);
         modalEl.addEventListener('hidden.bs.modal', onHideModal);

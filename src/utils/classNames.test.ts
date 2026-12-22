@@ -32,9 +32,9 @@ describe('classNames', () => {
     });
 
     it('throws error when the argument array is nested too many', () => {
-        expect(() => classNames([[[[[[[[[[]]]]]]]]]])).toThrowError();
+        expect(() => classNames([[[[[[[[[[]]]]]]]]]])).toThrow();
         const arr = ['a'] as Arg[];
         arr.push(arr);
-        expect(() => classNames(arr)).toThrowError();
+        expect(() => classNames(arr)).toThrow();
     });
 });

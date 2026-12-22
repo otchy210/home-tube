@@ -12,7 +12,7 @@ export const ToastContainer: React.FC<HTMLDivProps> = (props) => {
 
 type ToastContextProps = {
     autohide?: boolean;
-    bsToastRef?: React.MutableRefObject<bootstrap.Toast | undefined>;
+    bsToastRef?: React.RefObject<bootstrap.Toast | undefined>;
 };
 
 const ToastContext = createContext<ToastContextProps>({});
@@ -29,14 +29,14 @@ type ToastProps = HTMLDivProps & {
 
 export const Toast: React.FC<ToastProps> = ({ variant, show, autohide, delay, onClose, ...rest }) => {
     const toastRef = useRef<HTMLDivElement>(null);
-    const bsToastRef = useRef<bootstrap.Toast>();
+    const bsToastRef = useRef<bootstrap.Toast>(undefined);
 
     useEffect(() => {
         const toastEl = toastRef.current!;
         const bsToast = new bootstrap.Toast(toastEl, { autohide, delay });
         bsToastRef.current = bsToast;
         const onCloseToast = () => {
-            onClose && onClose();
+            onClose?.();
         };
         toastEl.addEventListener('hidden.bs.toast', onCloseToast);
         return () => {

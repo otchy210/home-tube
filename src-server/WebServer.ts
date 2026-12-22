@@ -1,16 +1,16 @@
+import { readFileSync } from 'fs';
+import { createServer, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
+import { homedir } from 'os';
+import { join, resolve } from 'path';
+import { gzip } from 'zlib';
 import ApiServer from '@otchy/home-tube-api/dist/ApiServer';
 import { DEFAULT_API_PORT, DEFAULT_APP_CONFIG_FILE } from '@otchy/home-tube-api/dist/const';
-import { md5 } from '@otchy/home-tube-api/dist/utils/StringUtils';
-import { readFileSync } from 'fs';
-import { homedir } from 'os';
-import { join } from 'path';
-import { createServer, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
-import { InitialParams } from './common';
-import * as yargs from 'yargs';
-import { gzip } from 'zlib';
-import { resolve } from 'path';
 import { ApiServerConfig } from '@otchy/home-tube-api/dist/types';
 import { getLocalIpv4Addresses } from '@otchy/home-tube-api/dist/utils/NetworkUtils';
+import { md5 } from '@otchy/home-tube-api/dist/utils/StringUtils';
+import yargs from 'yargs';
+import { hideBin } from 'yargs/helpers';
+import { InitialParams } from './common';
 
 const DEFAULT_WEB_PORT = 8080;
 
@@ -25,7 +25,7 @@ type Argv = {
 
 const parseArgv = (): Argv => {
     const defaultAppConfig = join(homedir(), DEFAULT_APP_CONFIG_FILE);
-    return yargs
+    return yargs(hideBin(process.argv))
         .option('port', {
             type: 'number',
             description: `Web server port [default: ${DEFAULT_WEB_PORT}]`,
@@ -42,7 +42,8 @@ const parseArgv = (): Argv => {
             type: 'string',
             description: `API server host, set if you run API server apart from this [default: ${DEFAULT_API_HOST}]`,
         })
-        .help().argv as Argv;
+        .help()
+        .parseSync();
 };
 
 const getInitialParams = (argv: Argv): InitialParams => {

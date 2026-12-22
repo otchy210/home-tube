@@ -1,6 +1,5 @@
 import { DEFAULT_API_PORT } from '@otchy/home-tube-api/dist/const';
-import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { InitialParams } from '../src-server/common';
 import App from './components/App';
 
@@ -42,6 +41,6 @@ const initializeApp = async () => {
         return;
     }
     const initialParams = await getInitialParams();
-    ReactDOM.render(<App {...initialParams} />, root);
+    createRoot(root).render(<App {...initialParams} />);
 };
 initializeApp();

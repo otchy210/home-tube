@@ -43,8 +43,7 @@ const VideoThumbnail = React.forwardRef<HTMLDivElement, Props>((props, ref) => {
     });
     return (
         <>
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any*/}
-            <Outer ref={ref as any} style={{ display, left: `${left}px` }}>
+            <Outer ref={ref} style={{ display, left: `${left}px` }}>
                 <VerticalStack gap={2}>
                     <Image style={imageStyle} />
                     <div className="text-center text-white" style={{ lineHeight: '1em' }}>

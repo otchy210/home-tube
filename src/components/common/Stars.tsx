@@ -1,5 +1,5 @@
 import { Stars } from '@otchy/home-tube-api/dist/types';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import styled, { css } from 'styled-components';
 import { StarSelectedSvg } from '../images/StarSelectedSvg';
 import { StarUnselectedSvg } from '../images/StarUnselectedSvg';
@@ -16,6 +16,10 @@ const StarsWrapper = styled.div.attrs({ className: 'text-nowrap' })`
     position: relative;
     cursor: pointer;
 `;
+const starAtPointer = (e: React.MouseEvent<HTMLDivElement>): Stars | undefined => {
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    return POSSIBLE_STARS[Math.floor(x / ICON_SIZE)];
+};
 const iconStyles = css`
     width: ${ICON_SIZE}px;
     height: ${ICON_SIZE}px;
@@ -55,20 +59,17 @@ type EditableStarsProps = {
 export const EditableStars: React.FC<EditableStarsProps> = ({ stars, saveStars, removeStars }: EditableStarsProps) => {
     const [hoveringStars, setHoveringStars] = useState<Stars>();
     const [showConfirm, setShowConfirm] = useState<boolean>(false);
-    const wrapperRef = useRef<HTMLDivElement>(null);
     const { t } = useI18n();
-    const onMouseMove: React.MouseEventHandler<HTMLDivElement> = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        const rect = wrapperRef.current!.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const hoveringStars = (Math.trunc(x / ICON_SIZE) + 1) as Stars;
-        setHoveringStars(hoveringStars);
+    const onMouseMove: React.MouseEventHandler<HTMLDivElement> = (e) => {
+        setHoveringStars(starAtPointer(e));
     };
     const onMouseOut = () => {
         setHoveringStars(undefined);
     };
-    const onClick = () => {
-        if (hoveringStars) {
-            saveStars(hoveringStars);
+    const onClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
+        const selected = starAtPointer(e);
+        if (selected) {
+            saveStars(selected);
         }
     };
     return (
@@ -82,7 +83,7 @@ export const EditableStars: React.FC<EditableStarsProps> = ({ stars, saveStars, 
                 {t('Are you sure to remove raiting?')}
             </Confirm>
             <HorizontalStack>
-                <StarsWrapper onMouseMove={onMouseMove} onMouseOut={onMouseOut} onClick={onClick} ref={wrapperRef}>
+                <StarsWrapper onMouseMove={onMouseMove} onMouseOut={onMouseOut} onClick={onClick}>
                     {stars
                         ? POSSIBLE_STARS.map((star) => {
                               return star <= stars ? <StarSelectedIcon key={`star-${star}`} /> : <StarUnselectedIcon key={`star-${star}`} />;
