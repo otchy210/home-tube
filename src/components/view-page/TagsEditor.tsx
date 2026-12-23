@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { DangerAlert } from '../common/alert';
 import { PrimaryButton, SecondaryButton, SubmitButton } from '../common/buttons';
 import ClickableTag from '../common/ClickableTag';
 import { FormTextInput } from '../common/form';
@@ -27,11 +28,12 @@ type Props = {
 const TagsEditor: React.FC<Props> = ({ show, setShow, tags: givenTags, updateTags }: Props) => {
     const [tags, setTags] = useState<string[]>(givenTags ?? []);
     const [submitting, setSubmitting] = useState<boolean>(false);
+    const [failed, setFailed] = useState(false);
     const tagBoxRef = useRef<HTMLInputElement>(null!);
     const { t } = useI18n();
     const { sortedTags } = useAllTags();
-    console.log({ isMacOS, isSafari });
     const onHide = () => {
+        setFailed(false);
         setShow(false);
     };
     const add = (): void => {
@@ -63,15 +65,26 @@ const TagsEditor: React.FC<Props> = ({ show, setShow, tags: givenTags, updateTag
         }
     };
     const removeTag = (tagToRemove: string) => {
+        if (submitting) {
+            return;
+        }
         const updatedTags = tags.filter((tag) => tagToRemove !== tag);
         setTags(updatedTags);
     };
-    const onSubmit = () => {
+    const onSubmit = async () => {
+        if (submitting) {
+            return;
+        }
         setSubmitting(true);
-        updateTags(tags).then(() => {
-            setSubmitting(false);
+        setFailed(false);
+        try {
+            await updateTags(tags);
             onHide();
-        });
+        } catch {
+            setFailed(true);
+        } finally {
+            setSubmitting(false);
+        }
     };
     return (
         <Modal
@@ -85,7 +98,7 @@ const TagsEditor: React.FC<Props> = ({ show, setShow, tags: givenTags, updateTag
             <ModalHeader closeButton>{t('Edit tags')}</ModalHeader>
             <ModalBody>
                 <HorizontalStack>
-                    <FormTextInput list="all-tags" ref={tagBoxRef} onKeyDown={onTagBoxKeyDown} />
+                    <FormTextInput list="all-tags" ref={tagBoxRef} disabled={submitting} onKeyDown={onTagBoxKeyDown} />
                     <datalist id="all-tags">
                         {sortedTags
                             .filter((tag) => {
@@ -95,7 +108,7 @@ const TagsEditor: React.FC<Props> = ({ show, setShow, tags: givenTags, updateTag
                                 return <option value={tag} key={`tag-opt-${tag}`} />;
                             })}
                     </datalist>
-                    <PrimaryButton className="ms-2" onClick={add}>
+                    <PrimaryButton className="ms-2" disabled={submitting} onClick={add}>
                         {t('Add')}
                     </PrimaryButton>
                 </HorizontalStack>
@@ -107,6 +120,11 @@ const TagsEditor: React.FC<Props> = ({ show, setShow, tags: givenTags, updateTag
                         })}
                 </HorizontalStack>
                 {tags && tags.length > 0 && <div className="text-muted small">{t('Click to remove')}</div>}
+                {failed && (
+                    <DangerAlert role="alert" className="mt-3 mb-0">
+                        {t('Failed to update.')}
+                    </DangerAlert>
+                )}
             </ModalBody>
             <ModalFooter>
                 <SecondaryButton onClick={onHide}>{t('Cancel')}</SecondaryButton>

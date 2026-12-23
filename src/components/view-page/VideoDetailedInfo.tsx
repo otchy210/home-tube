@@ -1,10 +1,12 @@
-import { VideoConverterStatus, VideoDetails, VideoValues } from '@otchy/home-tube-api/dist/types';
+import { VideoConverterStatus, VideoDetails } from '@otchy/home-tube-api/dist/types';
 import Tree from 'rc-tree';
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import 'rc-tree/assets/index.css';
 import { VideoViewMode, FolderData, TreeNode } from '../../types';
+import { VideoPathConflict } from '../../utils/Api';
 import { formatFileSize, formatTime } from '../../utils/StringUtils';
+import { DangerAlert } from '../common/alert';
 import { Badge, BadgeVariant } from '../common/badges';
 import { PrimaryButton, SecondaryButton, LinkButton } from '../common/buttons';
 import Confirm from '../common/Confirm';
@@ -12,8 +14,11 @@ import { Col, Container, Row } from '../common/layouts';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../common/modal';
 import { useApi } from '../providers/ApiProvider';
 import { useI18n } from '../providers/I18nProvider';
+import { useToast } from '../providers/ToastsProvider';
 
 const DataList = styled.dl.attrs({ className: 'mb-0' })``;
+
+type MoveState = 'idle' | 'moving' | 'conflict' | 'failed' | { newKey: string };
 
 type Props = {
     details: VideoDetails;
@@ -29,10 +34,11 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
     const [selectedFolder, setSelectedFolder] = useState<string>('');
     const [folderData, setFolderData] = useState<TreeNode[]>([]);
     const [loadingFolders, setLoadingFolders] = useState<boolean>(false);
-    const [movingFile, setMovingFile] = useState<boolean>(false);
-    const [moveSuccess, setMoveSuccess] = useState<boolean>(false);
-    const [newKey, setNewKey] = useState<string>('');
+    const [moveState, setMoveState] = useState<MoveState>('idle');
+    const movingFile = moveState === 'moving';
+    const newKey = typeof moveState === 'object' ? moveState.newKey : undefined;
     const api = useApi();
+    const toast = useToast();
     const { t } = useI18n();
 
     const transformFolderData = (folders: FolderData[], isRoot = true): TreeNode[] => {
@@ -62,31 +68,21 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
     }, [showMoveFileModal, folderData.length, api]);
 
     const handleMoveFile = () => {
-        if (!selectedFolder) {
+        if (!selectedFolder || movingFile) {
             return;
         }
 
-        setMovingFile(true);
-        setMoveSuccess(false);
-
+        setMoveState('moving');
         api.postMove(key, selectedFolder)
-            .then((result: VideoValues) => {
-                setNewKey(result.key);
-                setMoveSuccess(true);
-                setMovingFile(false);
-            })
-            .catch((error) => {
-                console.error('Failed to move file:', error);
-                setMovingFile(false);
-                // You might want to show an error toast here
-            });
+            .then((video) => setMoveState({ newKey: video.key }))
+            .catch((error) => setMoveState(error instanceof VideoPathConflict ? 'conflict' : 'failed'));
     };
 
     const handleCloseModal = () => {
         if (!movingFile) {
             setShowMoveFileModal(false);
             setSelectedFolder('');
-            setMoveSuccess(false);
+            setMoveState('idle');
         }
     };
 
@@ -114,15 +110,13 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                 ];
         }
     })();
-    const convertToMp4 = () => {
-        api.postConvert(key, 'mp4').then((result) => {
+    const updateMp4 = async (action: 'convert' | 'remove') => {
+        try {
+            const result = await (action === 'convert' ? api.postConvert(key, 'mp4') : api.deleteConvert(key, 'mp4'));
             setMp4(result.status);
-        });
-    };
-    const removeMp4 = () => {
-        api.deleteConvert(key, 'mp4').then((result) => {
-            setMp4(result.status);
-        });
+        } catch {
+            toast.addError(t('Recommended MP4'), t('Failed to update.'));
+        }
     };
 
     const isTheater = mode === 'theater';
@@ -131,7 +125,7 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
             <Modal show={showMoveFileModal} onHide={handleCloseModal} size="lg">
                 <ModalHeader closeButton={!movingFile}>{t('Move file')}</ModalHeader>
                 <ModalBody>
-                    {moveSuccess ? (
+                    {newKey ? (
                         <div className="text-center py-4">
                             <div className="text-success mb-3">
                                 <i className="bi bi-check-circle-fill fs-1"></i>
@@ -141,7 +135,8 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                         </div>
                     ) : (
                         <>
-                            <p>{t('Select destination folder:')}</p>
+                            <p className="mb-1">{t('Select destination folder:')}</p>
+                            <p className="text-muted small">{t('Choose a folder on the same filesystem. The storage must support hard links.')}</p>
                             <div className="border rounded p-2" style={{ maxHeight: '300px', overflow: 'auto' }}>
                                 {loadingFolders ? (
                                     <div className="text-center py-3">
@@ -154,8 +149,9 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                                     <Tree
                                         treeData={folderData}
                                         onSelect={(selectedKeys) => {
-                                            if (selectedKeys.length > 0) {
-                                                setSelectedFolder(selectedKeys[0] as string);
+                                            setSelectedFolder(String(selectedKeys[0] ?? ''));
+                                            if (moveState === 'failed' || moveState === 'conflict') {
+                                                setMoveState('idle');
                                             }
                                         }}
                                         showIcon
@@ -169,16 +165,20 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                             <div className="mt-3 p-2 bg-light rounded">
                                 <strong>{t('Selected folder:')}</strong> {selectedFolder || t('None selected')}
                             </div>
+                            {(moveState === 'failed' || moveState === 'conflict') && (
+                                <DangerAlert role="alert" className="mt-3 mb-0">
+                                    {moveState === 'conflict'
+                                        ? t('The destination is in use or the video is being processed. Choose a different destination or try again later.')
+                                        : t('Failed to update.')}
+                                </DangerAlert>
+                            )}
                             {movingFile && (
                                 <div className="mt-3 p-3 bg-info bg-opacity-10 rounded">
                                     <div className="d-flex align-items-center">
                                         <div className="spinner-border spinner-border-sm me-2" role="status">
                                             <span className="visually-hidden">{t('Moving...')}</span>
                                         </div>
-                                        <div>
-                                            <strong>{t('Moving file...')}</strong>
-                                            <div className="text-muted small">{t('This may take a while if moving between different disks.')}</div>
-                                        </div>
+                                        <strong>{t('Moving file...')}</strong>
                                     </div>
                                 </div>
                             )}
@@ -186,7 +186,7 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                     )}
                 </ModalBody>
                 <ModalFooter>
-                    {moveSuccess ? (
+                    {newKey ? (
                         <>
                             <LinkButton onClick={() => (window.location.href = '/')}>{t('Go to home')}</LinkButton>
                             <PrimaryButton
@@ -224,7 +224,7 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                 show={showMp4Confirm}
                 setShow={setShowMp4Confirm}
                 title={t('Confirmation')}
-                submit={{ variant: 'primary', label: t('Convert to MP4'), onClick: convertToMp4 }}
+                submit={{ variant: 'primary', label: t('Convert to MP4'), onClick: () => updateMp4('convert') }}
             >
                 <p>{t("You're about to start converting this video to MP4. Make sure followings.")}</p>
                 <ul>
@@ -243,7 +243,7 @@ const VideoDetailedInfo: React.FC<Props> = ({ details, mode }: Props) => {
                 show={showMp4RemovalConfirm}
                 setShow={setShowMp4RemovalConfirm}
                 title={t('Confirmation')}
-                submit={{ variant: 'danger', label: t('Remove MP4'), onClick: removeMp4 }}
+                submit={{ variant: 'danger', label: t('Remove MP4'), onClick: () => updateMp4('remove') }}
             >
                 <p>{t("You're about to remove the converted MP4. Make sure followings.")}</p>
                 <ul>

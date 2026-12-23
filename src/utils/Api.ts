@@ -26,6 +26,8 @@ type Params = Record<string, string | string[]>;
 
 type ApiSafeParams = Record<string, string>;
 
+export class VideoPathConflict extends Error {}
+
 export class Api {
     private apiHost;
     private detailsCache;
@@ -75,7 +77,11 @@ export class Api {
                     if (!response.ok) {
                         const reason = `Api "${apiPath}" doesn't return 200.`;
                         console.error(reason, response);
-                        reject(reason);
+                        if (response.status === 409 && (apiPath === '/move' || apiPath === '/rename')) {
+                            reject(new VideoPathConflict(reason));
+                        } else {
+                            reject(reason);
+                        }
                     } else {
                         resolve(response.json());
                     }
@@ -108,21 +114,16 @@ export class Api {
     search(params?: Record<string, string | string[]>): Promise<Set<VideoDocument>> {
         return this.get<Set<VideoDocument>>('/search', params);
     }
-    getDetails(key: string): Promise<VideoDetails> {
+    async getDetails(key: string): Promise<VideoDetails> {
         const cachedDetails = this.detailsCache.get(key);
         if (cachedDetails) {
-            return Promise.resolve(cachedDetails);
+            return cachedDetails;
         }
-        return new Promise((resolve, reject) => {
-            this.get<VideoDetails>('/details', { key })
-                .then((videoDetails) => {
-                    this.detailsCache.add(key, videoDetails);
-                    resolve(videoDetails);
-                })
-                .catch((e) => {
-                    reject(e);
-                });
-        });
+        const details = await this.get<VideoDetails>('/details', { key });
+        if (details.mp4 !== 'queued' && details.mp4 !== 'processing') {
+            this.detailsCache.add(key, details);
+        }
+        return details;
     }
     getThumbnailsUrl(key: string, minute: string): string {
         return this.getApiUrl('/thumbnails', { key, minute });
@@ -130,35 +131,63 @@ export class Api {
     getSnapshotUrl(key: string): string {
         return this.getApiUrl('/snapshot', { key });
     }
-    postSnapshot(key: string, dataURL: string): Promise<void> {
-        return this.post<void>('/snapshot', { dataURL }, { key });
+    async postSnapshot(key: string, dataURL: string): Promise<void> {
+        const saved = await this.post<boolean>('/snapshot', { dataURL }, { key });
+        if (saved !== true) {
+            throw new Error('Snapshot update was not confirmed.');
+        }
     }
     getVideoUrl(key: string): string {
         return this.getApiUrl('/video', { key });
     }
-    postProperties(key: string, properties: VideoProperties): Promise<VideoProperties> {
+    async postProperties(key: string, properties: VideoProperties): Promise<VideoProperties> {
+        const saved = await this.post<VideoProperties>('/properties', properties, { key });
+        if (
+            (properties.stars !== undefined && saved?.stars !== properties.stars) ||
+            (properties.tags !== undefined && JSON.stringify(properties.tags) !== JSON.stringify(saved?.tags))
+        ) {
+            throw new Error('Property update was not confirmed.');
+        }
         this.detailsCache.remove(key);
-        return this.post<VideoProperties>('/properties', properties, { key });
+        return saved;
     }
-    postConvert(key: string, type: string): Promise<{ status: VideoConverterStatus }> {
+    async postConvert(key: string, type: string): Promise<{ status: VideoConverterStatus }> {
         this.detailsCache.remove(key);
-        return this.post<{ status: VideoConverterStatus }>('/convert', null, { key, type });
+        const result = await this.post<{ status: VideoConverterStatus }>('/convert', null, { key, type });
+        if (!['queued', 'processing', 'available'].includes(result?.status)) {
+            throw new Error('Conversion request was not confirmed.');
+        }
+        return result;
     }
-    deleteConvert(key: string, type: string): Promise<{ status: VideoConverterStatus }> {
+    async deleteConvert(key: string, type: string): Promise<{ status: VideoConverterStatus }> {
         this.detailsCache.remove(key);
-        return this.delete<{ status: VideoConverterStatus }>('/convert', { key, type });
+        const result = await this.delete<{ status: VideoConverterStatus }>('/convert', { key, type });
+        if (result?.status !== 'unavailable') {
+            throw new Error('Conversion removal was not confirmed.');
+        }
+        return result;
     }
     getAllTags(): Promise<AllTags> {
         return this.get<AllTags>('/allTags');
     }
+    private async updateVideoPath(endpoint: '/rename' | '/move', key: string, params: Params): Promise<VideoValues> {
+        const video = await this.post<VideoValues>(endpoint, {}, { key, ...params });
+        // Older servers return HTTP 200 and the original video on a destination conflict.
+        if (video?.key === key) throw new VideoPathConflict('Video path did not change.');
+        if (typeof video?.key !== 'string' || !video.key.trim()) {
+            throw new Error('Video path update was not confirmed.');
+        }
+        this.detailsCache.remove(key);
+        this.detailsCache.remove(video.key);
+        return video;
+    }
     postRename(key: string, name: string): Promise<VideoValues> {
-        return this.post<VideoValues>('/rename', {}, { key, name });
+        return this.updateVideoPath('/rename', key, { name });
     }
     getFolders(): Promise<FolderData[]> {
         return this.get<FolderData[]>('/folders');
     }
     postMove(key: string, dest: string): Promise<VideoValues> {
-        this.detailsCache.remove(key);
-        return this.post<VideoValues>('/move', {}, { key, dest });
+        return this.updateVideoPath('/move', key, { dest });
     }
 }

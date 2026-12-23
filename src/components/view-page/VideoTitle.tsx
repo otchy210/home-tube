@@ -1,6 +1,7 @@
 import { VideoDetails } from '@otchy/home-tube-api/dist/types';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { VideoPathConflict } from '../../utils/Api';
 import { DangerAlert } from '../common/alert';
 import { LinkButton, PrimaryButton, SecondaryButton, SubmitButton } from '../common/buttons';
 import { FormTextInput } from '../common/form';
@@ -64,6 +65,9 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
         }
     };
     const onSubmit = () => {
+        if (submissionState !== 'none') {
+            return;
+        }
         const trimmedBase = base.trim();
         if (trimmedBase.length === 0) {
             setError(t("File name shouldn't be empty."));
@@ -77,14 +81,19 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
             setErrors([t('Following letters are prohibited to use for file names.'), PROHIBITED_CHARS.join(' ')]);
             return;
         }
+        setErrors([]);
         setSubmissionState('submitting');
         api.postRename(key, `${trimmedBase}${ext}`)
             .then((values) => {
                 setNewKey(values.key);
                 setSubmissionState('saved');
             })
-            .catch(() => {
-                setError(t('Failed to update.'));
+            .catch((error) => {
+                setError(
+                    error instanceof VideoPathConflict
+                        ? t('The destination is in use or the video is being processed. Choose a different destination or try again later.')
+                        : t('Failed to update.')
+                );
                 setSubmissionState('none');
             });
     };
@@ -111,13 +120,19 @@ const VideoTitle: React.FC<Props> = ({ details }: Props) => {
                                 )}
                             </p>
                             <HorizontalStack>
-                                <FormTextInput ref={nameInputRef} value={base} onChange={(e) => setBase(e.target.value)} onKeyDown={onKeyDown} />
+                                <FormTextInput
+                                    ref={nameInputRef}
+                                    disabled={!closable}
+                                    value={base}
+                                    onChange={(e) => setBase(e.target.value)}
+                                    onKeyDown={onKeyDown}
+                                />
                                 <div className="ms-1 fs-5">{ext}</div>
                             </HorizontalStack>
                             {errors.length > 0 && (
-                                <DangerAlert className="mt-3 mb-0">
+                                <DangerAlert role="alert" className="mt-3 mb-0">
                                     {errors.map((error) => (
-                                        <div>{error}</div>
+                                        <div key={error}>{error}</div>
                                     ))}
                                 </DangerAlert>
                             )}

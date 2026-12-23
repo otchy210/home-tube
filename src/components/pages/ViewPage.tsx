@@ -36,7 +36,7 @@ const VideoPlayerSpacer = styled.div`
 const ViewPage: React.FC = () => {
     const [mode, setMode] = useState<VideoViewMode>('normal');
     const [details, setDetails] = useState<VideoDetails>();
-    const orgStars = useRef<Stars>(undefined);
+    const ratingWrites = useRef(Promise.resolve());
     const [searchParams] = useSearchParams();
     const [hasError, setHasError] = useState<boolean>(false);
     const { reload: reloadAllTags } = useAllTags();
@@ -67,32 +67,22 @@ const ViewPage: React.FC = () => {
         return null;
     }
 
-    const setStars = (stars: Stars | undefined) => {
-        if (!details) {
-            return;
-        }
-        const updatedDetails = { ...details, stars };
-        setDetails(updatedDetails);
-    };
-    const saveStars = (stars: Stars) => {
-        setStars(stars);
-        orgStars.current = stars;
-        api.postProperties(key, { stars });
-    };
-    const removeStars = () => {
-        setStars(undefined);
-        orgStars.current = undefined;
-        api.postProperties(key, { stars: null });
-    };
-    const updateTags = (tags: string[]) => {
-        if (!details) {
-            return Promise.resolve();
-        }
-        const updatedDetails = { ...details, tags };
-        setDetails(updatedDetails);
-        return api.postProperties(key, { tags }).then(() => {
-            reloadAllTags();
+    const saveStars = (stars: Stars | null) => {
+        // Keep rapid clicks in order, including a retry after a failed write.
+        ratingWrites.current = ratingWrites.current.then(async () => {
+            try {
+                const saved = await api.postProperties(key, { stars });
+                setDetails((current) => current && { ...current, stars: saved.stars ?? undefined });
+            } catch {
+                toast.addError(t('Video page'), t('Failed to update.'));
+            }
         });
+    };
+    const removeStars = () => saveStars(null);
+    const updateTags = async (tags: string[]) => {
+        const saved = await api.postProperties(key, { tags });
+        setDetails((current) => current && { ...current, tags: saved.tags ?? undefined });
+        reloadAllTags();
     };
 
     const calcVideoPlayerHeight = () => {
@@ -135,7 +125,6 @@ const ViewPage: React.FC = () => {
     useEffect(() => {
         api.getDetails(key)
             .then((details) => {
-                orgStars.current = details.stars;
                 setDetails(details);
                 if (!details.length) {
                     return;

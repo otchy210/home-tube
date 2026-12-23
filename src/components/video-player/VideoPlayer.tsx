@@ -485,10 +485,6 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
     const onClickSnapshot = () => {
         setShowSnapshotPreview(true);
     };
-    const updateSnapshot = (canvas: HTMLCanvasElement): Promise<void> => {
-        const dataURL = canvas.toDataURL();
-        return api.postSnapshot(videoKey, dataURL);
-    };
     const onClickNormal = () => {
         setMode('normal');
         document.exitFullscreen();
@@ -564,13 +560,7 @@ const VideoPlayer: React.FC<Props> = ({ details, mode, setMode }: Props) => {
     }, []);
     return (
         <>
-            <SnapshotPreview
-                show={showSnapshotPreview}
-                setShow={setShowSnapshotPreview}
-                details={details}
-                video={videoRef.current}
-                updateSnapshot={updateSnapshot}
-            />
+            <SnapshotPreview show={showSnapshotPreview} setShow={setShowSnapshotPreview} details={details} video={videoRef.current} />
             <VideoPlayerWrapper ref={videoPlayerWrapperRef} onMouseMove={onVideoMouseMove}>
                 <VideoPlayIndicator ref={videoPlayIndicatorRef}>{playing ? <PlayIndicatorIcon /> : <PauseIndicatorIcon />}</VideoPlayIndicator>
                 <VideoWrapper>

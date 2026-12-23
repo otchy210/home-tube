@@ -1,6 +1,7 @@
 import { VideoDetails } from '@otchy/home-tube-api/dist/types';
 import React, { useRef, useEffect, useState } from 'react';
 import styled from 'styled-components';
+import { DangerAlert } from '../common/alert';
 import { PrimaryBadge, SecondaryBadge } from '../common/badges';
 import { SecondaryButton, SubmitButton } from '../common/buttons';
 import { FluidImg } from '../common/image';
@@ -59,11 +60,11 @@ type Props = {
     setShow: (show: boolean) => void;
     details: VideoDetails;
     video: HTMLVideoElement | null;
-    updateSnapshot: (canvas: HTMLCanvasElement) => Promise<void>;
 };
 
-const SnapshotPreview: React.FC<Props> = ({ show, setShow, details, video, updateSnapshot }) => {
+const SnapshotPreview: React.FC<Props> = ({ show, setShow, details, video }) => {
     const [submitting, setSubmitting] = useState<boolean>(false);
+    const [failed, setFailed] = useState(false);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
     const { t } = useI18n();
@@ -88,8 +89,9 @@ const SnapshotPreview: React.FC<Props> = ({ show, setShow, details, video, updat
             takeSnapshot(video, canvas, image);
         };
         drawCanvas();
-    }, [show, video, canvasRef.current]);
+    }, [show, video]);
     const onHide = () => {
+        setFailed(false);
         setShow(false);
     };
     useEffect(() => {
@@ -105,20 +107,28 @@ const SnapshotPreview: React.FC<Props> = ({ show, setShow, details, video, updat
             document.removeEventListener('keydown', onKeyDown);
         };
     }, [show]);
-    const onUpdate = () => {
-        if (canvasRef.current) {
-            setSubmitting(true);
-            updateSnapshot(canvasRef.current).then(() => {
-                setSubmitting(false);
-                onHide();
-                setSnapshotUrl(canvasRef.current!.toDataURL());
-            });
-        } else {
+    const onUpdate = async () => {
+        const replacement = imageRef.current?.getAttribute('src');
+        if (submitting) {
+            return;
+        }
+        if (!replacement) {
+            setFailed(true);
+            return;
+        }
+        setSubmitting(true);
+        setFailed(false);
+        try {
+            await api.postSnapshot(details.key, replacement);
+            setSnapshotUrl(replacement);
             onHide();
+        } catch {
+            setFailed(true);
+        } finally {
+            setSubmitting(false);
         }
     };
     if (!video) {
-        onHide();
         return null;
     }
     return (
@@ -146,6 +156,11 @@ const SnapshotPreview: React.FC<Props> = ({ show, setShow, details, video, updat
                         </ArrowHolder>
                     </Row>
                 </Container>
+                {failed && (
+                    <DangerAlert role="alert" className="mt-3 mb-0">
+                        {t('Failed to update.')}
+                    </DangerAlert>
+                )}
             </ModalBody>
             <ModalFooter>
                 <SecondaryButton onClick={onHide}>{t('Cancel')}</SecondaryButton>
